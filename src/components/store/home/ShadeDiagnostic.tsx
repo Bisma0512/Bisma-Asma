@@ -35,10 +35,10 @@ export function ShadeDiagnostic() {
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/shop/complexion"
+                href="/shop/makeup"
                 className="rounded-lg bg-espresso px-6 py-3 text-sm font-semibold text-white"
               >
-                Browse complexion
+                Browse makeup
               </Link>
               <Link
                 href="/shop"

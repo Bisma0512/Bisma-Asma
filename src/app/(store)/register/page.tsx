@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { GoogleButton } from "@/components/auth/GoogleButton";
+import { isGoogleAuthEnabled } from "@/lib/auth";
 
 export default function RegisterPage() {
   return (
@@ -12,6 +14,7 @@ export default function RegisterPage() {
         </Link>
       </p>
       <div className="mt-8">
+        <GoogleButton enabled={isGoogleAuthEnabled} />
         <RegisterForm />
       </div>
       <p className="mt-6 text-xs leading-relaxed text-taupe">

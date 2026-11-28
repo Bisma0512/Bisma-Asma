@@ -8,11 +8,12 @@ import { PromoMarquee } from "@/components/store/PromoMarquee";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 
 const NAV = [
-  { href: "/shop/lips", label: "Lips" },
-  { href: "/shop/cheeks", label: "Cheeks" },
-  { href: "/shop/complexion", label: "Complexion" },
-  { href: "/shop/eyes", label: "Eyes" },
-  { href: "/shop/sets", label: "Sets" },
+  { href: "/shop/skincare", label: "Skincare" },
+  { href: "/shop/makeup", label: "Makeup" },
+  { href: "/shop/hair-care", label: "Hair Care" },
+  { href: "/shop/fragrances", label: "Fragrances" },
+  { href: "/shop/body-care", label: "Body Care" },
+  { href: "/shop/beauty-tools-accessories", label: "Tools" },
   { href: "/shop", label: "Shop All" },
 ];
 
@@ -48,7 +49,7 @@ export async function Header({ storeName, logoUrl, banners = [] }: Props) {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-taupe" />
             <input
               name="q"
-              placeholder="Search lip oils, tints, bronzers…"
+              placeholder="Search serums, lipsticks, fragrances…"
               className="w-48 rounded-full border border-outline bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-primary lg:w-64"
             />
           </form>

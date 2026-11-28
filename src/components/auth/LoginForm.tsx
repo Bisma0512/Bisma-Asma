@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -43,7 +44,12 @@ export function LoginForm({ nextPath = "/account" }: { nextPath?: string }) {
         />
       </div>
       <div>
-        <label className="text-sm font-semibold">Password</label>
+        <div className="flex items-center justify-between">
+          <label className="text-sm font-semibold">Password</label>
+          <Link href="/forgot-password" className="text-xs font-semibold text-primary hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         <input
           name="password"
           type="password"

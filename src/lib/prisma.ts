@@ -16,7 +16,8 @@ function getPrisma() {
   const promoBanner = existing
     ? (existing as unknown as Record<string, { findMany?: unknown }>).promoBanner
     : undefined;
-  if (existing && typeof promoBanner?.findMany === "function") {
+  if (existing && typeof promoBanner?.findMany === "function" &&
+    typeof (existing as unknown as Record<string, { findMany?: unknown }>).notification?.findMany === "function") {
     return existing;
   }
   const client = createPrismaClient();

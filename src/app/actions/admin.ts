@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { OrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { slugify } from "@/lib/utils";
@@ -152,21 +151,6 @@ export async function deleteProduct(formData: FormData) {
   revalidatePath("/admin/products");
 }
 
-export async function updateOrderStatus(formData: FormData) {
-  await assertAdmin();
-  const id = String(formData.get("id"));
-  const status = String(formData.get("status")) as OrderStatus;
-  const trackingNote =
-    String(formData.get("trackingNote") || "").trim() || null;
-  await prisma.order.update({
-    where: { id },
-    data: { status, trackingNote },
-  });
-  revalidatePath("/admin/orders");
-  revalidatePath("/account");
-  revalidatePath("/track");
-}
-
 export async function updateSiteSettings(formData: FormData) {
   await assertAdmin();
   const storeName =
@@ -176,6 +160,12 @@ export async function updateSiteSettings(formData: FormData) {
   const facebookUrl = String(formData.get("facebookUrl") || "").trim() || null;
   const instagramUrl =
     String(formData.get("instagramUrl") || "").trim() || null;
+  const storeAddress = String(formData.get("storeAddress") || "").trim() || null;
+  const storePhone = String(formData.get("storePhone") || "").trim() || null;
+  const latRaw = String(formData.get("mapLatitude") || "").trim();
+  const lngRaw = String(formData.get("mapLongitude") || "").trim();
+  const mapLatitude = latRaw && Number.isFinite(Number(latRaw)) ? Number(latRaw) : null;
+  const mapLongitude = lngRaw && Number.isFinite(Number(lngRaw)) ? Number(lngRaw) : null;
 
   await prisma.siteSettings.upsert({
     where: { id: "default" },
@@ -185,8 +175,21 @@ export async function updateSiteSettings(formData: FormData) {
       logoUrl,
       facebookUrl,
       instagramUrl,
+      storeAddress,
+      storePhone,
+      mapLatitude,
+      mapLongitude,
     },
-    update: { storeName, logoUrl, facebookUrl, instagramUrl },
+    update: {
+      storeName,
+      logoUrl,
+      facebookUrl,
+      instagramUrl,
+      storeAddress,
+      storePhone,
+      mapLatitude,
+      mapLongitude,
+    },
   });
   revalidatePath("/");
   revalidatePath("/admin/settings");

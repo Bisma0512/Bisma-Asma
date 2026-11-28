@@ -1,5 +1,7 @@
 import { Header } from "@/components/store/Header";
 import { Footer } from "@/components/store/Footer";
+import { ScrollButtons } from "@/components/store/ScrollButtons";
+import { AiAssistant } from "@/components/store/AiAssistant";
 import { getSiteSettings } from "@/lib/site";
 import { prisma } from "@/lib/prisma";
 
@@ -31,6 +33,8 @@ export default async function StoreLayout({
         facebookUrl={site.facebookUrl}
         instagramUrl={site.instagramUrl}
       />
+      <ScrollButtons />
+      <AiAssistant />
     </div>
   );
 }

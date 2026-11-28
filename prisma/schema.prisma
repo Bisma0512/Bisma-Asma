@@ -24,19 +24,36 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum ModificationType {
+  CHANGE_SHADE
+  CHANGE_QUANTITY
+  REPLACE_PRODUCT
+  CANCEL_ORDER
+  CHANGE_ADDRESS
+  SPECIAL_INSTRUCTIONS
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
-  id            String    @id @default(cuid())
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
-  image         String?
-  phone         String?
-  role          Role      @default(USER)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  orders        Order[]
+  id                   String                     @id @default(cuid())
+  name                 String
+  email                String                     @unique
+  emailVerified        Boolean                    @default(false)
+  image                String?
+  phone                String?
+  role                 Role                       @default(USER)
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+  sessions             Session[]
+  accounts             Account[]
+  orders               Order[]
+  modificationRequests OrderModificationRequest[]
+  notifications        Notification[]
 
   @@index([phone])
 }
@@ -97,64 +114,77 @@ model Category {
 }
 
 model Product {
-  id            String           @id @default(cuid())
-  name          String
-  slug          String           @unique
-  description   String
-  categoryId    String
-  category      Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  basePricePkr  Int
-  compareAtPkr  Int?
-  images        String[]
-  badges        String[]         @default([])
-  isFeatured    Boolean          @default(false)
-  isActive      Boolean          @default(true)
-  variants      ProductVariant[]
-  orderItems    OrderItem[]
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @updatedAt
+  id           String           @id @default(cuid())
+  name         String
+  slug         String           @unique
+  description  String
+  categoryId   String
+  category     Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  basePricePkr Int
+  compareAtPkr Int?
+  images       String[]
+  badges       String[]         @default([])
+  isFeatured   Boolean          @default(false)
+  isActive     Boolean          @default(true)
+  variants     ProductVariant[]
+  orderItems   OrderItem[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   @@index([categoryId])
   @@index([isFeatured, isActive])
 }
 
 model ProductVariant {
-  id              String      @id @default(cuid())
-  productId       String
-  product         Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
-  shadeName       String
-  shadeHex        String
-  sku             String      @unique
-  stock           Int         @default(0)
+  id               String      @id @default(cuid())
+  productId        String
+  product          Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  shadeName        String
+  shadeHex         String
+  sku              String      @unique
+  stock            Int         @default(0)
   priceOverridePkr Int?
-  orderItems      OrderItem[]
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  orderItems       OrderItem[]
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
 
   @@index([productId])
 }
 
 model Order {
-  id             String      @id @default(cuid())
-  orderNumber    String      @unique
-  userId         String?
-  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  guestEmail     String?
-  guestPhone     String
-  shippingName   String
-  shippingPhone  String
-  shippingCity   String
-  shippingAddress String
-  shippingNotes  String?
-  status         OrderStatus @default(PLACED)
-  paymentMethod  String      @default("COD")
-  subtotalPkr    Int
-  shippingPkr    Int         @default(0)
-  totalPkr       Int
-  trackingNote   String?
-  items          OrderItem[]
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  id                   String                     @id @default(cuid())
+  orderNumber          String                     @unique
+  userId               String?
+  user                 User?                      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  guestEmail           String?
+  guestPhone           String
+  shippingName         String
+  shippingPhone        String
+  shippingCity         String
+  shippingAddress      String
+  shippingNotes        String?
+  status               OrderStatus                @default(PLACED)
+  paymentMethod        String                     @default("COD")
+  subtotalPkr          Int
+  shippingPkr          Int                        @default(0)
+  totalPkr             Int
+  trackingNote         String?
+  /// Random token used in WhatsApp buttons / links to confirm or cancel
+  confirmationToken    String?                    @unique
+  customerRespondedAt  DateTime?
+  /// CONFIRMED | CANCELLED — what the customer answered
+  customerResponse     String?
+  /// WHATSAPP | WEB | ADMIN
+  confirmationChannel  String?
+  /// SENT | FAILED | SKIPPED (not configured)
+  whatsappStatus       String?
+  whatsappError        String?
+  items                OrderItem[]
+  modificationRequests OrderModificationRequest[]
+  events               OrderEvent[]
+  notifications        Notification[]
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
 
   @@index([userId])
   @@index([orderNumber])
@@ -180,11 +210,15 @@ model OrderItem {
 }
 
 model SiteSettings {
-  id           String  @id @default("default")
-  storeName    String  @default("Bisma & Asma Cosmetics")
+  id           String   @id @default("default")
+  storeName    String   @default("Bisma & Asma Cosmetics")
   logoUrl      String?
   facebookUrl  String?
   instagramUrl String?
+  storeAddress String?
+  storePhone   String?
+  mapLatitude  Float?
+  mapLongitude Float?
   updatedAt    DateTime @updatedAt
 }
 
@@ -207,4 +241,77 @@ model HomeSlide {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model OrderModificationRequest {
+  id           String           @id @default(cuid())
+  orderId      String
+  order        Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type         ModificationType
+  /// Shape depends on `type` — see src/lib/order-requests.ts
+  payload      Json
+  /// Human-readable summary shown to customer and admin
+  summary      String
+  customerNote String?
+  status       RequestStatus    @default(PENDING)
+  adminNote    String?
+  resolvedAt   DateTime?
+  resolvedBy   String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+  @@index([userId])
+}
+
+/// Modification history / audit trail for an order
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// CUSTOMER | ADMIN | SYSTEM | WHATSAPP
+  actor     String
+  kind      String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+/// Messages captured instead of being sent when WHATSAPP_MODE / EMAIL_MODE = "sandbox".
+/// Viewable in Admin → Sandbox Outbox.
+model SandboxMessage {
+  id        String   @id @default(cuid())
+  /// WHATSAPP | EMAIL
+  channel   String
+  /// OUT (store → customer) | IN (simulated customer reply)
+  direction String   @default("OUT")
+  to        String
+  subject   String?
+  body      String
+  html      String?
+  /// [{ id, title }] for WhatsApp reply buttons
+  buttons   Json?
+  orderId   String?
+  createdAt DateTime @default(now())
+
+  @@index([channel, createdAt])
 }

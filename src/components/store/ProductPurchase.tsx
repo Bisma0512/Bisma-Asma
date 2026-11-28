@@ -29,13 +29,21 @@ export function ProductPurchase({
     [variants, variantId]
   );
   const price = selected?.priceOverridePkr ?? basePricePkr;
+  const singleStandard = variants.length === 1 && variants[0].shadeName === "Standard";
+  const optionLabel = variants.every((v) => /\bml$/i.test(v.shadeName))
+    ? "Size"
+    : "Shade";
 
   return (
     <div className="space-y-5">
-      {variants.length > 0 ? (
+      {singleStandard ? (
+        <p className="text-xs text-taupe">
+          {selected && selected.stock > 0 ? `${selected.stock} in stock` : "Out of stock"}
+        </p>
+      ) : variants.length > 0 ? (
         <div>
           <p className="text-sm font-semibold text-espresso">
-            Shade: {selected?.shadeName}
+            {optionLabel}: {selected?.shadeName}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {variants.map((v) => (

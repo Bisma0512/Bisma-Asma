@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · Bisma & Asma Cosmetics",
   },
   description:
-    "Pakistani makeup essentials — lips, cheeks, complexion and more. Cash on Delivery across Pakistan.",
+    "B&A Beauty — skincare, makeup, hair care, fragrances and body care. Cash on Delivery across Pakistan.",
 };
 
 export default function RootLayout({

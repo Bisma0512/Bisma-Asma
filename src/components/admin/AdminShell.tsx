@@ -12,6 +12,7 @@ import {
   Images,
   Users,
   Network,
+  ClipboardList,
 } from "lucide-react";
 import { SiteLogo } from "@/components/SiteLogo";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -22,6 +23,7 @@ const NAV = [
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+  { href: "/admin/requests", label: "Order Requests", icon: ClipboardList },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/banners", label: "Banners", icon: Megaphone },
   { href: "/admin/slides", label: "Slides", icon: Images },

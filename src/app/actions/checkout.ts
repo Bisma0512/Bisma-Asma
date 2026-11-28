@@ -1,10 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCart, cartTotals, setCart } from "@/lib/cart";
 import { generateOrderNumber } from "@/lib/utils";
 import { getSession } from "@/lib/session";
+import {
+  logOrderEvent,
+  newConfirmationToken,
+  notifyCustomer,
+  sendOrderWhatsApp,
+} from "@/lib/order-service";
 
 export type CheckoutState = { error?: string };
 
@@ -36,6 +43,7 @@ export async function placeCodOrder(
     orderNumber = generateOrderNumber();
   }
 
+  let orderId = "";
   try {
     await prisma.$transaction(async (tx) => {
       for (const item of cart) {
@@ -53,9 +61,10 @@ export async function placeCodOrder(
         }
       }
 
-      await tx.order.create({
+      const order = await tx.order.create({
         data: {
           orderNumber,
+          confirmationToken: newConfirmationToken(),
           userId: session?.user?.id ?? null,
           guestEmail,
           guestPhone: shippingPhone,
@@ -82,6 +91,8 @@ export async function placeCodOrder(
           },
         },
       });
+      orderId = order.id;
+      await logOrderEvent(tx, order.id, session?.user ? "CUSTOMER" : "SYSTEM", "ORDER_PLACED", `Order placed (COD) — Rs ${total.toLocaleString("en-PK")}`);
     });
   } catch (e) {
     return {
@@ -90,5 +101,14 @@ export async function placeCodOrder(
   }
 
   await setCart([]);
+  // WhatsApp confirm/cancel message + in-app notification, after the response.
+  after(async () => {
+    await sendOrderWhatsApp(orderId);
+    await notifyCustomer(
+      orderId,
+      "Order placed",
+      `Thank you! Your order ${orderNumber} has been placed. Please confirm it from the WhatsApp message we sent you.`
+    );
+  });
   redirect(`/order-confirmation/${orderNumber}`);
 }

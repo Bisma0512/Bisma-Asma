@@ -87,7 +87,9 @@ export function CheckoutForm({ defaultName = "", defaultEmail = "" }: Props) {
         />
       </div>
       <div>
-        <label className="text-sm font-semibold text-espresso">Notes</label>
+        <label className="text-sm font-semibold text-espresso">
+          Special instructions <span className="font-normal text-taupe">(optional)</span>
+        </label>
         <textarea
           name="shippingNotes"
           rows={2}

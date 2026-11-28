@@ -8,11 +8,13 @@ import { ShadeDiagnostic } from "@/components/store/home/ShadeDiagnostic";
 import { RoutineKit } from "@/components/store/home/RoutineKit";
 import { ReviewsSection } from "@/components/store/home/ReviewsSection";
 import { TrustStrip } from "@/components/store/home/TrustStrip";
+import { StoreMap } from "@/components/store/home/StoreMap";
+import { DEFAULT_MAP, getSiteSettings } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [featured, slides, lips, cheeks, complexion] = await Promise.all([
+  const [featured, slides, lips, cheeks, complexion, site] = await Promise.all([
     prisma.product.findMany({
       where: { isActive: true },
       include: { variants: true, category: true },
@@ -24,23 +26,28 @@ export default async function HomePage() {
       orderBy: { sortOrder: "asc" },
     }),
     prisma.product.findFirst({
-      where: { isActive: true, category: { slug: "lips" } },
+      where: { isActive: true, category: { slug: "makeup" }, name: { contains: "Lipstick" } },
       include: { variants: true },
       orderBy: { isFeatured: "desc" },
     }),
     prisma.product.findFirst({
-      where: { isActive: true, category: { slug: "cheeks" } },
+      where: { isActive: true, category: { slug: "makeup" }, name: { contains: "Blush" } },
       include: { variants: true },
       orderBy: { isFeatured: "desc" },
     }),
     prisma.product.findFirst({
-      where: { isActive: true, category: { slug: "complexion" } },
+      where: { isActive: true, category: { slug: "makeup" }, name: { contains: "Foundation" } },
       include: { variants: true },
       orderBy: { isFeatured: "desc" },
     }),
+    getSiteSettings(),
   ]);
 
-  const heroProduct = featured[0] ?? null;
+  // Hero shows shades, so prefer a featured makeup product.
+  const heroProduct =
+    featured.find((p) => p.category.slug === "makeup" && p.variants.length > 1) ??
+    featured[0] ??
+    null;
   const trending = featured.slice(0, 12);
 
   return (
@@ -158,6 +165,13 @@ export default async function HomePage() {
       />
 
       <ReviewsSection />
+      <StoreMap
+        storeName={site.storeName}
+        latitude={site.mapLatitude ?? DEFAULT_MAP.latitude}
+        longitude={site.mapLongitude ?? DEFAULT_MAP.longitude}
+        address={site.storeAddress ?? DEFAULT_MAP.label}
+        phone={site.storePhone}
+      />
       <TrustStrip />
     </div>
   );

@@ -23,21 +23,21 @@ export const HD_SLIDE_IMAGES = [
   },
   {
     imageUrl: HD_PRODUCT_IMAGES[1],
-    title: "Soft Glam Cheeks",
-    subtitle: "Blush & bronze essentials",
-    linkUrl: "/shop/cheeks",
+    title: "Soft Glam Makeup",
+    subtitle: "Lips, cheeks & eyes",
+    linkUrl: "/shop/makeup",
   },
   {
     imageUrl: HD_PRODUCT_IMAGES[7],
-    title: "Dewy Complexion",
-    subtitle: "Skin-first base & glow",
-    linkUrl: "/shop/complexion",
+    title: "Glow Skincare",
+    subtitle: "Serums, creams & mists",
+    linkUrl: "/shop/skincare",
   },
   {
     imageUrl: HD_PRODUCT_IMAGES[2],
-    title: "Lip Glaze Ritual",
-    subtitle: "Oils, tints & stains",
-    linkUrl: "/shop/lips",
+    title: "Signature Fragrances",
+    subtitle: "Golden Aura, Elegant Oud & more",
+    linkUrl: "/shop/fragrances",
   },
 ] as const;
 

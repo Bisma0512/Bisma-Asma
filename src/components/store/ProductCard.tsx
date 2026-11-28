@@ -29,7 +29,7 @@ export function ProductCard({ product }: Props) {
     product.images?.find((src) => Boolean(src?.trim())) || HD_FALLBACK_IMAGE;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-outline/40 bg-white shadow-sm">
+    <article className="card-lift group flex h-full flex-col overflow-hidden rounded-2xl border border-outline/40 bg-white shadow-sm">
       <Link
         href={`/product/${product.slug}`}
         className="relative block overflow-hidden bg-surface-container"

@@ -27,6 +27,7 @@ export default async function ShopPage({ searchParams }: Props) {
   }
 
   const categories = await prisma.category.findMany({
+    where: { products: { some: { isActive: true } } },
     orderBy: { sortOrder: "asc" },
     select: { slug: true, name: true },
   });

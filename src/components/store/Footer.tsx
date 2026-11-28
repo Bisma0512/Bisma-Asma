@@ -21,9 +21,8 @@ export function Footer({
         <div className="space-y-4 md:col-span-1">
           <SiteLogo storeName={storeName} logoUrl={logoUrl} />
           <p className="text-sm leading-relaxed text-taupe">
-            Pakistani makeup essentials crafted for luminous everyday beauty.
-            Shop lips, cheeks, complexion and more — delivered COD across
-            Pakistan.
+            Beauty, beautifully curated. Shop skincare, makeup, hair care,
+            fragrances and body care — delivered COD across Pakistan.
           </p>
           <SocialLinks facebookUrl={facebookUrl} instagramUrl={instagramUrl} />
         </div>
@@ -33,19 +32,22 @@ export function Footer({
           </h3>
           <ul className="space-y-2 text-sm text-taupe">
             <li>
-              <Link href="/shop/lips">Lips</Link>
+              <Link href="/shop/skincare">Skincare</Link>
             </li>
             <li>
-              <Link href="/shop/cheeks">Cheeks</Link>
+              <Link href="/shop/makeup">Makeup</Link>
             </li>
             <li>
-              <Link href="/shop/complexion">Complexion</Link>
+              <Link href="/shop/hair-care">Hair Care</Link>
             </li>
             <li>
-              <Link href="/shop/eyes">Eyes</Link>
+              <Link href="/shop/fragrances">Fragrances</Link>
             </li>
             <li>
-              <Link href="/shop/sets">Sets</Link>
+              <Link href="/shop/body-care">Body Care</Link>
+            </li>
+            <li>
+              <Link href="/shop/beauty-tools-accessories">Tools &amp; Accessories</Link>
             </li>
           </ul>
         </div>

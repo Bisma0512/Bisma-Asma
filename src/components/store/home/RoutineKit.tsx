@@ -66,11 +66,11 @@ export function RoutineKit({
                 Curated Set
               </p>
               <h2 className="mt-3 font-display text-3xl text-espresso md:text-5xl">
-                The Glaze Routine Kit
+                The Glam Routine Kit
               </h2>
               <p className="mt-4 max-w-md text-taupe">
-                Build your 3-step glow: lip glaze, cream blush, and skin
-                perfecter. Save when you take the complete ritual.
+                Build your 3-step glow: lipstick, blush, and
+                foundation. Save when you take the complete ritual.
               </p>
               <div className="mt-6 flex items-end gap-3">
                 <p className="font-display text-3xl font-semibold text-espresso">
@@ -86,15 +86,15 @@ export function RoutineKit({
             </div>
             <div className="space-y-4 rounded-2xl border border-outline/40 bg-white p-6">
               {[
-                { label: "Step 1 · Lip Oil", product: lip, value: lipVar, set: setLipVar },
+                { label: "Step 1 · Lipstick", product: lip, value: lipVar, set: setLipVar },
                 {
-                  label: "Step 2 · Cream Blush",
+                  label: "Step 2 · Blush",
                   product: blush,
                   value: blushVar,
                   set: setBlushVar,
                 },
                 {
-                  label: "Step 3 · Skin Perfector",
+                  label: "Step 3 · Foundation",
                   product: complexion,
                   value: compVar,
                   set: setCompVar,
