@@ -83,5 +83,5 @@ npx tsx scripts/sync-catalogue.ts
 | Forgot-password emails | `EMAIL_MODE=live`, `RESEND_API_KEY`, `EMAIL_FROM` | `EMAIL_MODE=sandbox` (default): emails printed in the server log |
 | Continue with Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google`) | Button shows "not set up yet" |
 | WhatsApp Confirm / Cancel | `WHATSAPP_MODE=live`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_NAME`, `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`; webhook `<APP_URL>/api/whatsapp/webhook` | `WHATSAPP_MODE=sandbox` (default): message printed in the log and shown as a preview with working Confirm / Cancel buttons on the order confirmation page |
-| AI beauty assistant | `AI_GATEWAY_API_KEY` (or Vercel OIDC); Vercel account needs a card on file for AI Gateway | Chat shows "unavailable" |
+| AI beauty assistant | `GOOGLE_GENERATIVE_AI_API_KEY` (free Gemini key from aistudio.google.com, optional `GEMINI_MODEL`) — or `AI_GATEWAY_API_KEY` for Vercel AI Gateway (needs a card on Vercel) | Chat shows "unavailable"; the reason is printed in the server log |
 | Home-page map | Admin → Settings → store address, latitude, longitude | Map defaults to Lahore |

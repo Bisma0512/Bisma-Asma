@@ -7,13 +7,27 @@ import {
   tool,
   type UIMessage,
 } from "ai";
+import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSiteSettings } from "@/lib/site";
 
 export const maxDuration = 60;
 
-const MODEL = process.env.AI_AGENT_MODEL || "anthropic/claude-haiku-5.5";
+/**
+ * Model selection:
+ * - GOOGLE_GENERATIVE_AI_API_KEY set -> Google Gemini directly (free tier key
+ *   from aistudio.google.com). Model: GEMINI_MODEL, default gemini-3.5-flash-lite.
+ * - otherwise -> Vercel AI Gateway (AI_GATEWAY_API_KEY / OIDC), model
+ *   AI_AGENT_MODEL, default anthropic/claude-haiku-5.5.
+ */
+function chatModel() {
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    // Newer Gemini models are served through Google's Interactions API.
+    return google.interactions(process.env.GEMINI_MODEL || "gemini-3.5-flash-lite");
+  }
+  return process.env.AI_AGENT_MODEL || "anthropic/claude-haiku-5.5";
+}
 
 function textLength(message: UIMessage) {
   return message.parts.reduce(
@@ -61,10 +75,15 @@ Rules:
 - You give general beauty tips only, not medical advice; for skin conditions suggest a dermatologist.`;
 
   const result = streamText({
-    model: MODEL,
+    model: chatModel(),
+    onError: ({ error }) => {
+      console.error("[chat] model error:", error instanceof Error ? error.message : error);
+    },
     system,
     messages: await convertToModelMessages(recent),
     stopWhen: isStepCount(4),
+    // Never leave the customer waiting: give up after 25s and show the error.
+    abortSignal: AbortSignal.any([req.signal, AbortSignal.timeout(25_000)]),
     tools: {
       searchProducts: tool({
         description:

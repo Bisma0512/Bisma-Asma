@@ -16,6 +16,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.128",
     "@ai-sdk/react": "^4.0.188",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^6.19.3",
