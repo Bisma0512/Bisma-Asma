@@ -251,6 +251,16 @@ export async function upsertPromoBanner(formData: FormData) {
   revalidatePath("/");
 }
 
+export async function toggleBannerActive(formData: FormData) {
+  await assertAdmin();
+  const id = String(formData.get("id"));
+  const banner = await prisma.promoBanner.findUnique({ where: { id } });
+  if (!banner) return;
+  await prisma.promoBanner.update({ where: { id }, data: { isActive: !banner.isActive } });
+  revalidatePath("/admin/banners");
+  revalidatePath("/");
+}
+
 export async function deletePromoBanner(formData: FormData) {
   await assertAdmin();
   await prisma.promoBanner.delete({ where: { id: String(formData.get("id")) } });

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { ModificationType } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
+import { logActivity } from "@/lib/activity";
 import {
   MODIFIABLE_STATUSES,
   REQUEST_LABELS,
@@ -68,6 +69,7 @@ export async function submitModificationRequest(
     await logOrderEvent(tx, order.id, "CUSTOMER", "REQUEST_SUBMITTED", `${REQUEST_LABELS[type]} requested: ${summary}`);
   });
 
+  await logActivity(session.user.id, "REQUEST", `${REQUEST_LABELS[type]} requested on ${orderNumber}: ${summary}`);
   revalidatePath(`/account/orders/${orderNumber}`);
   revalidatePath("/admin/requests");
   revalidatePath("/admin/orders");

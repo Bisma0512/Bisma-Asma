@@ -47,6 +47,8 @@ model User {
   image                String?
   phone                String?
   role                 Role                       @default(USER)
+  isSuspended          Boolean                    @default(false)
+  lastLoginAt          DateTime?
   createdAt            DateTime                   @default(now())
   updatedAt            DateTime                   @updatedAt
   sessions             Session[]
@@ -54,6 +56,7 @@ model User {
   orders               Order[]
   modificationRequests OrderModificationRequest[]
   notifications        Notification[]
+  activities           UserActivity[]
 
   @@index([phone])
 }
@@ -314,4 +317,19 @@ model SandboxMessage {
   createdAt DateTime @default(now())
 
   @@index([channel, createdAt])
+}
+
+/// Customer activity log shown in Admin > Customers > Activity
+model UserActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// LOGIN | SIGNUP | ORDER_PLACED | REQUEST | PASSWORD_RESET | PASSWORD_CHANGED | SUSPENDED | ACTIVATED | PROFILE
+  type      String
+  message   String
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

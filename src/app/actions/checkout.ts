@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getCart, cartTotals, setCart } from "@/lib/cart";
 import { generateOrderNumber } from "@/lib/utils";
 import { getSession } from "@/lib/session";
+import { logActivity } from "@/lib/activity";
 import {
   logOrderEvent,
   newConfirmationToken,
@@ -103,6 +104,7 @@ export async function placeCodOrder(
   await setCart([]);
   // WhatsApp confirm/cancel message + in-app notification, after the response.
   after(async () => {
+    await logActivity(session?.user?.id, "ORDER_PLACED", `Placed order ${orderNumber} · Rs ${total.toLocaleString("en-PK")}`);
     await sendOrderWhatsApp(orderId);
     await notifyCustomer(
       orderId,

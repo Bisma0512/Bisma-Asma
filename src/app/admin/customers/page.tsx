@@ -1,72 +1,88 @@
 import Link from "next/link";
+import { Download, ShieldCheck, ShieldOff, UserPlus, Users, UserRoundCheck, Wallet } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { formatPkr } from "@/lib/utils";
+import { PageHeader, StatCard, ghostButton, primaryButton } from "@/components/admin/ui";
+import { CustomersTable, type CustomerRow } from "@/components/admin/CustomersTable";
+
+export const dynamic = "force-dynamic";
+
+function daysAgo(days: number) {
+  return Date.now() - days * 864e5;
+}
 
 export default async function AdminCustomersPage() {
-  const customers = await prisma.user.findMany({
+  const users = await prisma.user.findMany({
     where: { role: "USER" },
     orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      phone: true,
-      createdAt: true,
-      _count: { select: { orders: true } },
+    include: {
+      accounts: { select: { providerId: true } },
+      orders: { select: { totalPkr: true, status: true } },
+      sessions: { select: { updatedAt: true }, orderBy: { updatedAt: "desc" }, take: 1 },
+      _count: { select: { modificationRequests: true } },
     },
   });
 
+  const rows: CustomerRow[] = users.map((u, i) => {
+    const providers = [...new Set(u.accounts.map((a) => a.providerId))];
+    const spent = u.orders.filter((o) => o.status !== "CANCELLED").reduce((s, o) => s + o.totalPkr, 0);
+    const lastActive = [u.sessions[0]?.updatedAt, u.lastLoginAt].filter(Boolean).sort((a, b) => b!.getTime() - a!.getTime())[0] ?? null;
+    return {
+      id: u.id,
+      number: users.length - i,
+      name: u.name,
+      email: u.email,
+      phone: u.phone,
+      image: u.image,
+      hasPassword: providers.includes("credential"),
+      hasGoogle: providers.includes("google"),
+      isSuspended: u.isSuspended,
+      orders: u.orders.length,
+      requests: u._count.modificationRequests,
+      spent,
+      joined: u.createdAt.toISOString(),
+      lastLogin: u.lastLoginAt?.toISOString() ?? null,
+      lastActive: lastActive?.toISOString() ?? null,
+    };
+  });
+
+  const active = rows.filter((r) => !r.isSuspended).length;
+  const monthAgo = daysAgo(30);
+  const newThisMonth = rows.filter((r) => new Date(r.joined).getTime() > monthAgo).length;
+  const totalSpent = rows.reduce((s, r) => s + r.spent, 0);
+
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl text-espresso">Customers</h1>
-          <p className="mt-1 text-taupe">{customers.length} registered shoppers</p>
-        </div>
-        <Link
-          href="/admin/customers/new"
-          className="rounded-full bg-espresso px-5 py-2.5 text-sm font-semibold text-white"
-        >
-          Create customer
-        </Link>
+    <div className="space-y-6">
+      <PageHeader
+        icon={Users}
+        tone="violet"
+        title="Customer accounts & security"
+        subtitle="Logins, sign-in method, access, passwords and full activity for every shopper"
+        actions={
+          <>
+            <a href="/admin/customers/export" className={ghostButton}>
+              <Download className="h-4 w-4" /> Export CSV
+            </a>
+            <Link href="/admin/customers/new" className={primaryButton}>
+              <UserPlus className="h-4 w-4" /> Add customer
+            </Link>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Customers" value={String(rows.length)} sub={`${newThisMonth} joined in 30 days`} icon={Users} tone="violet" />
+        <StatCard label="Active access" value={String(active)} sub="Can sign in" icon={ShieldCheck} tone="emerald" />
+        <StatCard label="Suspended" value={String(rows.length - active)} sub="Blocked from signing in" icon={ShieldOff} tone="rose" />
+        <StatCard label="Customer spend" value={formatPkr(totalSpent)} sub="Excluding cancelled" icon={Wallet} tone="amber" />
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-outline/40 bg-white">
-        <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="border-b border-outline/40 bg-surface-low text-xs uppercase tracking-wide text-taupe">
-            <tr>
-              <th className="px-4 py-3">Name</th>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Phone</th>
-              <th className="px-4 py-3">Orders</th>
-              <th className="px-4 py-3">Joined</th>
-            </tr>
-          </thead>
-          <tbody>
-            {customers.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-taupe">
-                  No customers yet.{" "}
-                  <Link href="/admin/customers/new" className="text-primary">
-                    Create one
-                  </Link>
-                </td>
-              </tr>
-            ) : (
-              customers.map((c) => (
-                <tr key={c.id} className="border-b border-outline/30">
-                  <td className="px-4 py-3 font-semibold">{c.name}</td>
-                  <td className="px-4 py-3">{c.email}</td>
-                  <td className="px-4 py-3 text-taupe">{c.phone || "—"}</td>
-                  <td className="px-4 py-3">{c._count.orders}</td>
-                  <td className="px-4 py-3 text-taupe">
-                    {c.createdAt.toLocaleDateString("en-PK")}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      <CustomersTable rows={rows} />
+
+      <p className="flex items-center gap-2 text-xs text-taupe">
+        <UserRoundCheck className="h-4 w-4" />
+        Passwords are stored encrypted and can never be read — not even by admins. Use the key button to set a new one.
+      </p>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "@/lib/prisma";
 import { brandedEmail, sendEmail } from "@/lib/email";
+import { deviceLabel, logActivity } from "@/lib/activity";
 
 const googleEnabled = Boolean(
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -24,6 +25,7 @@ export const auth = betterAuth({
         ],
         cta: { label: "Reset password", url },
       });
+      await logActivity(user.id, "PASSWORD_RESET", "Requested a password reset email");
       await sendEmail({
         to: user.email,
         subject: "Reset your B&A Beauty password",
@@ -45,6 +47,38 @@ export const auth = betterAuth({
     accountLinking: {
       enabled: true,
       trustedProviders: ["google"],
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await logActivity(user.id, "SIGNUP", "Created an account");
+        },
+      },
+    },
+    session: {
+      create: {
+        // Suspended customers cannot sign in.
+        before: async (session) => {
+          const user = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { isSuspended: true },
+          });
+          if (user?.isSuspended) return false;
+        },
+        after: async (session) => {
+          await prisma.user
+            .update({ where: { id: session.userId }, data: { lastLoginAt: new Date() } })
+            .catch(() => undefined);
+          await logActivity(
+            session.userId,
+            "LOGIN",
+            `Signed in · ${deviceLabel(session.userAgent)}`,
+            { ipAddress: session.ipAddress, userAgent: session.userAgent }
+          );
+        },
+      },
     },
   },
   user: {
